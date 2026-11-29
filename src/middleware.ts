@@ -21,15 +21,24 @@ repairGitHubCredentials();
 const open = ['login', 'oauth/callback', 'refresh-token', 'logout', 'created-app', 'repo-not-found'].map(
   (p) => `/api/keystatic/github/${p}`,
 );
-const known = new Map<string, string>();
+// Remember a token's GitHub login briefly, so a revoked token stops working here too.
+const known = new Map<string, { login: string; expires: number }>();
+const ttl = 10 * 60 * 1000;
+const maxEntries = 100;
 
 async function loginFor(token: string) {
-  if (known.has(token)) return known.get(token);
+  const hit = known.get(token);
+  if (hit && hit.expires > Date.now()) return hit.login;
+  known.delete(token);
   const res = await fetch('https://api.github.com/user', {
     headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'adamasis.com' },
-  });
-  const login = res.ok ? String((await res.json()).login).toLowerCase() : '';
-  if (login) known.set(token, login);
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+  const login = res?.ok ? String((await res.json()).login).toLowerCase() : '';
+  if (login) {
+    if (known.size >= maxEntries) known.delete(known.keys().next().value!);
+    known.set(token, { login, expires: Date.now() + ttl });
+  }
   return login;
 }
 

@@ -1,4 +1,4 @@
-const CACHE = 'notebook-v3';
+const CACHE = 'notebook-v4';
 const OFFLINE = '/offline';
 
 self.addEventListener('install', (event) => {
@@ -26,11 +26,12 @@ self.addEventListener('fetch', (event) => {
     return res;
   };
 
-  if (request.mode === 'navigate') {
+  // Pages and scripts: network first, so a deploy reaches returning visitors.
+  if (request.mode === 'navigate' || request.destination === 'script') {
     event.respondWith(
       fetch(request)
         .then(keep)
-        .catch(() => caches.match(request).then((hit) => hit || caches.match(OFFLINE))),
+        .catch(() => caches.match(request).then((hit) => hit || (request.mode === 'navigate' ? caches.match(OFFLINE) : Response.error()))),
     );
     return;
   }

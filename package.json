@@ -27,5 +27,11 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "satori": "^0.33.5"
+  },
+  "overrides": {
+    "@vercel/routing-utils": {
+      "path-to-regexp": "^6.3.0"
+    },
+    "fflate": "~0.7.5"
   }
 }
