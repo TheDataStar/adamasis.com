@@ -24,11 +24,3 @@ const bibtex = `@misc{${key},
   <pre class="cite">{bibtex}</pre>
   <button class="copy" data-copy={bibtex}>Copy BibTeX</button>
 </details>
-<script>
-  document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((b) =>
-    b.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(b.dataset.copy ?? '');
-      b.textContent = 'Copied';
-    }),
-  );
-</script>
